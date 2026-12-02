@@ -1,0 +1,2024 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;3D Disc &amp; Vinyl Archive&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--bg: #070709;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--panel: rgba(14, 14, 18, 0.92);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--panel-border: rgba(255, 255, 255, 0.12);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--text: #f5f5f7;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--muted: rgba(245, 245, 247, 0.56);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--subtle: rgba(245, 245, 247, 0.24);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--accent: #e5e7eb;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>* {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box-sizing: border-box;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>user-select: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>html, body {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>height: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-family: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>-webkit-font-smoothing: antialiased;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#canvas-wrap {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>inset: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: grab;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#canvas-wrap.dragging {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: grabbing;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#canvas-wrap.detail-mode {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: default;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Subtle ambient vignette */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.vignette {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>inset: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background:</p>
+<p class="p1"><span class="Apple-converted-space">        </span>radial-gradient(circle at 50% 48%, transparent 38%, rgba(0, 0, 0, 0.72) 100%),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 20%, transparent 80%, rgba(0, 0, 0, 0.55));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Top HUD */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.hud-top {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>top: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>left: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>right: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 10;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 26px 36px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.hud-top &gt; * {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: auto;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.brand-group {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: baseline;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.brand-title {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.22em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.brand-sub {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 500;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.18em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.back-btn {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.2em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>opacity: 0.85;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: opacity 0.25s ease, transform 0.25s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.back-btn:hover {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>opacity: 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateX(-3px);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.hud-controls {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 18px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.hud-btn {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.04);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid rgba(255, 255, 255, 0.12);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 14px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.2em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: inline-flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.hud-btn:hover {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.1);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-color: rgba(255, 255, 255, 0.28);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.hud-btn.active {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.16);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-color: rgba(255, 255, 255, 0.45);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.sound-bars {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: inline-flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: flex-end;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 2px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>height: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.sound-bars span {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: 2px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>height: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: currentColor;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 1px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: height 0.2s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.sound-bars.playing span:nth-child(1) { animation: barPulse 0.8s infinite ease-in-out; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.sound-bars.playing span:nth-child(2) { animation: barPulse 0.65s infinite ease-in-out 0.15s; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.sound-bars.playing span:nth-child(3) { animation: barPulse 0.9s infinite ease-in-out 0.3s; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>@keyframes barPulse {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>0%, 100% { height: 3px; }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>50% { height: 10px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Archive Center Meta */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.archive-focus-meta {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>top: 84px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>left: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateX(-50%);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 10;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-align: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: opacity 0.35s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.archive-focus-title {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.24em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.archive-focus-sub {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.2em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Archive Bottom Hint &amp; Dots */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.archive-bottom {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bottom: 28px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>left: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateX(-50%);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 10;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: opacity 0.35s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.track-dots {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.track-dot {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: 18px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>height: 2px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.2);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: width 0.3s ease, background 0.3s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.track-dot.active {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: 34px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.click-open-btn {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.18em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: color 0.2s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.click-open-btn:hover {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Detail View Typography */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.detail-meta-left {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>left: 36px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bottom: 32px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 10;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateY(12px);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: opacity 0.45s ease, transform 0.45s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.detail-meta-left.visible {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>opacity: 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateY(0);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.detail-artist-year {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.22em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.detail-album-name {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: clamp(28px, 3.6vw, 46px);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: -0.02em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1.05;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.detail-meta-right {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>right: 36px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bottom: 32px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 10;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-align: right;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateY(12px);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: opacity 0.45s ease, transform 0.45s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.detail-meta-right.visible {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>opacity: 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateY(0);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.detail-edition {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.22em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.detail-track-info {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--subtle);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.12em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Photocard Lightbox Modal */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card-modal {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>inset: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 25;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(5, 5, 8, 0.78);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>backdrop-filter: blur(14px);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card-modal.open {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card-modal-close {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>top: 26px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>right: 36px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 22px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: color 0.2s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card-modal-close:hover {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.photocard-frame {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: min(320px, 74vw);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>aspect-ratio: 2 / 3;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 16px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.16);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: scale(0.94);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card-modal.open .photocard-frame {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: scale(1);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.photocard-frame img {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>height: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>object-fit: cover;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: block;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.holo-sheen {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>inset: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>mix-blend-mode: color-dodge;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>opacity: 0.45;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: linear-gradient(</p>
+<p class="p1"><span class="Apple-converted-space">        </span>125deg,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>rgba(255, 90, 180, 0.35),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>rgba(90, 220, 255, 0.35),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>rgba(255, 220, 110, 0.35),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>rgba(165, 110, 255, 0.35)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card-actions {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.modal-btn {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.08);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid rgba(255, 255, 255, 0.2);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 9px 18px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.2em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: inline-flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: background 0.2s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.modal-btn:hover {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.18);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Admin CMS Drawer */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-drawer {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>top: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>right: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bottom: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: min(460px, 100vw);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 40;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: var(--panel);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>backdrop-filter: blur(20px);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-left: 1px solid var(--panel-border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateX(100%);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>user-select: text;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-drawer.open {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateX(0);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-header {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 20px 24px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid var(--panel-border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-header h2 {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.2em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-close {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-close:hover {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-tabs {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid var(--panel-border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 0 24px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-tab {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 2px solid transparent;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.14em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-tab.active {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-bottom-color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-body {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>overflow-y: auto;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 20px 24px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 16px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.field-group {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.field-row {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: 1fr 1fr;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.field-label {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.14em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.field-input, .field-select, .field-textarea {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.05);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid rgba(255, 255, 255, 0.14);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 9px 11px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-family: inherit;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>outline: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.field-input:focus, .field-select:focus, .field-textarea:focus {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-color: rgba(255, 255, 255, 0.42);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.08);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.field-textarea {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>min-height: 76px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>resize: vertical;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.upload-row {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mini-btn {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.08);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid rgba(255, 255, 255, 0.16);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 7px 11px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.12em;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mini-btn:hover {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.16);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mini-btn.danger {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-color: rgba(248, 113, 113, 0.35);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: #fca5a5;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.album-selector-bar {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.album-pill {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 6px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.05);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid rgba(255, 255, 255, 0.12);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.album-pill.active {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(255, 255, 255, 0.18);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-color: rgba(255, 255, 255, 0.45);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.admin-footer {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px 24px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-top: 1px solid var(--panel-border);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex-wrap: wrap;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.range-wrap {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.range-wrap input[type="range"] {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>accent-color: #ffffff;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.range-val {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 11px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>min-width: 42px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-align: right;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>@media (max-width: 720px) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>.hud-top {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>padding: 18px 20px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>.brand-sub {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>display: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>.detail-meta-left {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>left: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bottom: 22px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>.detail-meta-right {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>right: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bottom: 22px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="canvas-wrap"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="vignette"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Top Bar --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;header class="hud-top"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="brand-header" class="brand-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span id="ui-site-title" class="brand-title"&gt;SONIC ARCHIVE&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span id="ui-site-subtitle" class="brand-sub"&gt;DISC &amp;amp; VINYL EDITION&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button id="back-to-archive-btn" class="back-btn" type="button"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span&gt;&amp;larr;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span&gt;BACK TO ARCHIVE&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="hud-controls"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="sound-toggle-btn" class="hud-btn" type="button"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;SOUND&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span id="sound-bars" class="sound-bars"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="admin-toggle-btn" class="hud-btn" type="button"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;ADMIN&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Archive Focus Title --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="archive-focus-meta" class="archive-focus-meta"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="focus-album-title" class="archive-focus-title"&gt;UBERENSCH&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="focus-album-sub" class="archive-focus-sub"&gt;2025 &amp;middot; STUDIO LP&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Archive Bottom Controls --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="archive-bottom" class="archive-bottom"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="track-dots" class="track-dots"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button id="click-to-open-btn" class="click-open-btn" type="button"&gt;Click to open&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Detail View Metadata --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="detail-meta-left" class="detail-meta-left"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="detail-artist-year" class="detail-artist-year"&gt;ARCHIVE &amp;middot; 2025&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="detail-album-name" class="detail-album-name"&gt;Ubermensch&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="detail-meta-right" class="detail-meta-right"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="detail-edition" class="detail-edition"&gt;LIMITED INTERACTIVE EDITION&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="detail-track-info" class="detail-track-info"&gt;SIDE A &amp;mdash; VELVET HORIZON (432HZ)&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Holographic Photocard Modal --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="card-modal" class="card-modal"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button id="card-modal-close" class="card-modal-close" type="button" aria-label="Close"&gt;&amp;times;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="photocard-frame"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;img id="modal-card-img" src="" alt="Photocard" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="holo-sheen"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card-actions"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="modal-download-btn" class="modal-btn" type="button"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;&amp;darr; DOWNLOAD&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="modal-return-btn" class="modal-btn" type="button"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;&amp;#8634; RETURN&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Admin CMS Drawer --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;aside id="admin-drawer" class="admin-drawer" aria-label="Admin Editor"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="admin-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h2&gt;ADMIN CMS &amp;middot; PAGE EDITOR&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="admin-close-btn" class="admin-close" type="button"&gt;&amp;times;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="admin-tabs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="admin-tab active" data-tab="albums" type="button"&gt;Albums &amp;amp; Discs&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="admin-tab" data-tab="site" type="button"&gt;Site &amp;amp; Physics&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="admin-tab" data-tab="data" type="button"&gt;JSON / Backup&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="admin-body" class="admin-body"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="admin-footer"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="admin-add-album-btn" class="mini-btn" type="button"&gt;+ ADD ALBUM&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="admin-reset-btn" class="mini-btn danger" type="button"&gt;RESET DEMO&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/aside&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;input id="hidden-file-input" type="file" accept="image/*" style="display:none" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;input id="hidden-json-input" type="file" accept="application/json" style="display:none" /&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script type="module"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const STORAGE_KEY = 'SONIC_3D_DISC_ARCHIVE_V1';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Procedural high-resolution artwork generator so the demo works out-of-the-box with rich visuals</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function createArtworkDataURL(kind, palette, title, subtitle) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const c = document.createElement('canvas');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>c.width = 900;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>c.height = kind === 'card' ? 1350 : 900;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const ctx = c.getContext('2d');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const w = c.width;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const h = c.height;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (kind === 'sky-leap') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const grad = ctx.createLinearGradient(0, 0, w, h);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(0, '#1d4ed8');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(0.45, '#f97316');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(1, '#7c2d12');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = grad;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillRect(0, 0, w, h);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Soft cloud layers</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let i = 0; i &lt; 18; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const rGrad = ctx.createRadialGradient(</p>
+<p class="p1"><span class="Apple-converted-space">            </span>(i * 197) % w,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>((i * 131) % (h * 0.7)) + 80,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>10,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>(i * 197) % w,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>((i * 131) % (h * 0.7)) + 80,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>240</p>
+<p class="p1"><span class="Apple-converted-space">          </span>);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>rGrad.addColorStop(0, i % 2 === 0 ? 'rgba(255, 220, 180, 0.35)' : 'rgba(56, 189, 248, 0.25)');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>rGrad.addColorStop(1, 'rgba(0,0,0,0)');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.fillStyle = rGrad;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.fillRect(0, 0, w, h);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Stylized leaping silhouette</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.save();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.translate(w * 0.48, h * 0.52);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.rotate(-0.35);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = '#dc2626';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.ellipse(0, 0, 150, 52, 0.1, 0, Math.PI * 2);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fill();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = '#fde68a';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.arc(135, -18, 36, 0, Math.PI * 2);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fill();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.restore();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = '#fff7ed';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.font = 'bold 92px Georgia, serif';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.textAlign = 'center';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.shadowColor = 'rgba(0,0,0,0.55)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.shadowBlur = 24;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillText(title, w * 0.5, h * 0.64);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (kind === 'monolith') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = '#09090b';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillRect(0, 0, w, h);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const pillars = 4;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const gap = w / (pillars + 1);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let i = 1; i &lt;= pillars; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const x = gap * i - 34;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const pGrad = ctx.createLinearGradient(x, 0, x + 68, h);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>pGrad.addColorStop(0, '#f4f4f5');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>pGrad.addColorStop(0.5, '#a1a1aa');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>pGrad.addColorStop(1, '#27272a');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.fillStyle = pGrad;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.fillRect(x, h * 0.14, 68, h * 0.72);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = '#ffffff';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.font = '800 72px "Inter", sans-serif';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.textAlign = 'center';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillText(title, w * 0.5, h * 0.52);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (kind === 'crimson-noir') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const grad = ctx.createLinearGradient(0, 0, w, h);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(0, '#180507');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(0.55, '#450a0a');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(1, '#09090b');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = grad;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillRect(0, 0, w, h);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.strokeStyle = 'rgba(248, 113, 113, 0.25)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.lineWidth = 2;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let i = 0; i &lt; 12; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.arc(w * 0.5, h * 0.5, 80 + i * 32, 0, Math.PI * 2);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.stroke();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = '#fecaca';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.font = '900 84px "Inter", sans-serif';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.textAlign = 'center';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillText(title, w * 0.5, h * 0.52);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (kind === 'gold-grid') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = '#0c0a09';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillRect(0, 0, w, h);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.strokeStyle = 'rgba(217, 119, 6, 0.28)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.lineWidth = 1.5;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let x = 0; x &lt;= w; x += 60) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let y = 0; y &lt;= h; y += 60) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const gGrad = ctx.createLinearGradient(0, 0, w, h);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gGrad.addColorStop(0, '#fde68a');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gGrad.addColorStop(0.5, '#d97706');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gGrad.addColorStop(1, '#78350f');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = gGrad;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.font = '900 76px "Inter", sans-serif';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.textAlign = 'center';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillText(title, w * 0.5, h * 0.48);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (kind === 'card') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const grad = ctx.createLinearGradient(0, 0, w, h);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(0, palette[0] || '#1e3a8a');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(0.5, palette[1] || '#0f172a');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(1, palette[2] || '#312e81');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = grad;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillRect(0, 0, w, h);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Abstract geometric rings &amp; studio light</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let i = 0; i &lt; 6; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.strokeStyle = `rgba(255,255,255,${0.08 + i * 0.03})`;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.lineWidth = 3;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.arc(w * 0.5, h * 0.44, 110 + i * 54, 0, Math.PI * 2);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>ctx.stroke();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = 'rgba(255,255,255,0.92)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.font = '700 44px "Inter", sans-serif';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.textAlign = 'center';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillText(title, w * 0.5, h * 0.78);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = 'rgba(255,255,255,0.6)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.font = '500 22px "Inter", sans-serif';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillText(subtitle || 'COLLECTOR PHOTOCARD', w * 0.5, h * 0.83);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const grad = ctx.createLinearGradient(0, 0, w, h);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(0, palette[0] || '#111827');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(1, palette[1] || '#374151');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = grad;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillRect(0, 0, w, h);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.strokeStyle = 'rgba(255,255,255,0.22)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.lineWidth = 4;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.strokeRect(54, 54, w - 108, h - 108);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = '#ffffff';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.font = '800 72px "Inter", sans-serif';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.textAlign = 'center';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillText(title, w * 0.5, h * 0.5);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Film grain</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const imgData = ctx.getImageData(0, 0, w, h);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const d = imgData.data;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; d.length; i += 16) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const n = (Math.random() - 0.5) * 20;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>d[i] = Math.min(255, Math.max(0, d[i] + n));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>d[i + 1] = Math.min(255, Math.max(0, d[i + 1] + n));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>d[i + 2] = Math.min(255, Math.max(0, d[i + 2] + n));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.putImageData(imgData, 0, 0);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (subtitle &amp;&amp; kind !== 'card') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.shadowColor = 'transparent';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = 'rgba(255,255,255,0.75)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.font = '600 24px "Inter", sans-serif';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.textAlign = 'center';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillText(subtitle, w * 0.5, h * 0.88);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>return c.toDataURL('image/jpeg', 0.88);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const DEFAULT_STATE = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>site: {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>title: 'SONIC ARCHIVE',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>subtitle: 'DISC &amp; VINYL EDITION',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>editionLabel: 'LIMITED INTERACTIVE EDITION',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bgColor: '#070709',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>keyLightIntensity: 2.35,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>rimLightColor: '#7dd3fc',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>trackSpacing: 2.35,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>springStiffness: 0.085,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>discRpm: 33.3</p>
+<p class="p1"><span class="Apple-converted-space">      </span>},</p>
+<p class="p1"><span class="Apple-converted-space">      </span>albums: [</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>id: 'alb-1',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>title: 'UBERENSCH',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>displayName: 'Ubermensch',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>artist: 'ARCHIVE COLLECTIVE',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>year: '2025',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>category: 'STUDIO LP',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>trackInfo: 'SIDE A — SKYWARD DRIFT (432HZ)',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vinylColorA: '#0f2942',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vinylColorB: '#38bdf8',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>labelText: 'UBERENSCH',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>synthBaseFreq: 196.0,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>coverUrl: createArtworkDataURL('sky-leap', ['#1d4ed8', '#f97316'], 'Übermensch', '2025 · STUDIO LP'),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>cardUrl: createArtworkDataURL('card', ['#0284c7', '#1e1b4b', '#f97316'], 'PHOTOCARD #01', 'HOLOGRAPHIC EDITION')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>id: 'alb-2',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>title: 'MONOLITH',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>displayName: 'Monolith',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>artist: 'ARCHIVE COLLECTIVE',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>year: '2024',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>category: 'MINI ALBUM',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>trackInfo: 'SIDE A — CONCRETE ECHOES (440HZ)',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vinylColorA: '#18181b',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vinylColorB: '#a1a1aa',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>labelText: 'MONOLITH',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>synthBaseFreq: 164.81,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>coverUrl: createArtworkDataURL('monolith', ['#18181b', '#71717a'], 'MONOLITH', '2024 · MINI ALBUM'),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>cardUrl: createArtworkDataURL('card', ['#27272a', '#09090b', '#d4d4d8'], 'PHOTOCARD #02', 'SILVER FOIL INSERT')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>id: 'alb-3',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>title: 'CRIMSON NOIR',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>displayName: 'Crimson Noir',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>artist: 'ARCHIVE COLLECTIVE',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>year: '2023',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>category: 'SPECIAL DISC',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>trackInfo: 'SIDE A — VELVET PULSE (432HZ)',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vinylColorA: '#2a080c',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vinylColorB: '#ef4444',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>labelText: 'CRIMSON',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>synthBaseFreq: 146.83,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>coverUrl: createArtworkDataURL('crimson-noir', ['#450a0a', '#991b1b'], 'CRIMSON', '2023 · SPECIAL DISC'),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>cardUrl: createArtworkDataURL('card', ['#450a0a', '#180507', '#fb7185'], 'PHOTOCARD #03', 'CRIMSON PRISM CARD')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>id: 'alb-4',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>title: 'SOLAR GRID',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>displayName: 'Solar Grid',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>artist: 'ARCHIVE COLLECTIVE',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>year: '2022',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>category: 'ANTHOLOGY',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>trackInfo: 'SIDE A — GOLDEN CIRCUIT (432HZ)',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vinylColorA: '#1c1407',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vinylColorB: '#f59e0b',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>labelText: 'SOLAR GRID',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>synthBaseFreq: 220.0,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>coverUrl: createArtworkDataURL('gold-grid', ['#78350f', '#d97706'], 'SOLAR GRID', '2022 · ANTHOLOGY'),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>cardUrl: createArtworkDataURL('card', ['#451a03', '#0c0a09', '#fbbf24'], 'PHOTOCARD #04', 'AMBER EDITION CARD')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">          </span>id: 'alb-5',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>title: 'AETHER WAVE',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>displayName: 'Aether Wave',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>artist: 'ARCHIVE COLLECTIVE',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>year: '2021',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>category: 'LIMITED LP',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>trackInfo: 'SIDE A — NIGHTFALL TIDE (432HZ)',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vinylColorA: '#0b192c',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>vinylColorB: '#2dd4bf',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>labelText: 'AETHER',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>synthBaseFreq: 174.61,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>coverUrl: createArtworkDataURL('default', ['#0f172a', '#0d9488'], 'AETHER WAVE', '2021 · LIMITED LP'),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>cardUrl: createArtworkDataURL('card', ['#042f2e', '#0f172a', '#2dd4bf'], 'PHOTOCARD #05', 'TEAL SPECTRUM CARD')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>]</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function loadState() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const raw = localStorage.getItem(STORAGE_KEY);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!raw) return structuredClone(DEFAULT_STATE);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const parsed = JSON.parse(raw);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>site: { ...DEFAULT_STATE.site, ...(parsed.site || {}) },</p>
+<p class="p1"><span class="Apple-converted-space">          </span>albums: Array.isArray(parsed.albums) &amp;&amp; parsed.albums.length &gt; 0</p>
+<p class="p1"><span class="Apple-converted-space">            </span>? parsed.albums</p>
+<p class="p1"><span class="Apple-converted-space">            </span>: structuredClone(DEFAULT_STATE.albums)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return structuredClone(DEFAULT_STATE);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let state = loadState();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let activeIndex = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let viewMode = 'archive'; // 'archive' | 'detail'</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let detailTransition = 0; // 0 = archive, 1 = detail</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let adminTab = 'albums';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let editingAlbumIdx = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let uploadTarget = null; // { albumIdx, field }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function saveState() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>localStorage.setItem(STORAGE_KEY, JSON.stringify(state));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (e) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.warn('Storage quota warning:', e);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Subtle Web Audio API Ambient Synth when SOUND is toggled on</p>
+<p class="p1"><span class="Apple-converted-space">    </span>class AmbientSynth {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>constructor() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.ctx = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.enabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.master = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.oscs = [];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>toggle() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!this.enabled) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>this.start();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>this.stop();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return this.enabled;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>start() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!this.ctx) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const AudioCtx = window.AudioContext || window.webkitAudioContext;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>this.ctx = new AudioCtx();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>this.master = this.ctx.createGain();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>this.master.gain.value = 0.001;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const filter = this.ctx.createBiquadFilter();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>filter.type = 'lowpass';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>filter.frequency.value = 680;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>this.master.connect(filter);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>filter.connect(this.ctx.destination);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (this.ctx.state === 'suspended') this.ctx.resume();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.clearOscs();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const base = state.albums[activeIndex]?.synthBaseFreq || 196;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ratios = [1, 1.5, 1.25];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ratios.forEach((r, idx) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const osc = this.ctx.createOscillator();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const gain = this.ctx.createGain();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>osc.type = idx === 0 ? 'sine' : 'triangle';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>osc.frequency.value = base * r;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>gain.gain.value = idx === 0 ? 0.14 : 0.05;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>osc.connect(gain);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>gain.connect(this.master);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>osc.start();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>this.oscs.push(osc);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.master.gain.setTargetAtTime(0.32, this.ctx.currentTime, 0.4);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.enabled = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>updateFreq() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!this.enabled || !this.ctx || !this.oscs.length) return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const base = state.albums[activeIndex]?.synthBaseFreq || 196;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ratios = [1, 1.5, 1.25];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.oscs.forEach((osc, idx) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>osc.frequency.setTargetAtTime(base * ratios[idx], this.ctx.currentTime, 0.35);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clearOscs() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.oscs.forEach(o =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>try { o.stop(); o.disconnect(); } catch {}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.oscs = [];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>stop() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (this.master &amp;&amp; this.ctx) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>this.master.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.2);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setTimeout(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (!this.enabled) this.clearOscs();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}, 350);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>this.enabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const synth = new AmbientSynth();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Three.js Setup</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const wrap = document.getElementById('canvas-wrap');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const scene = new THREE.Scene();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>scene.background = new THREE.Color(state.site.bgColor);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>camera.position.set(0, 0.15, 7.2);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderer.setSize(window.innerWidth, window.innerHeight);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderer.toneMapping = THREE.ACESFilmicToneMapping;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderer.toneMappingExposure = 1.08;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>wrap.appendChild(renderer.domElement);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Lighting</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>scene.add(ambientLight);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const keyLight = new THREE.SpotLight(0xfff7ed, state.site.keyLightIntensity, 28, Math.PI / 4, 0.65, 1.1);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>keyLight.position.set(2.8, 4.5, 6.2);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>scene.add(keyLight);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const rimLight = new THREE.PointLight(state.site.rimLightColor, 1.8, 18);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>rimLight.position.set(-4.2, -1.5, 3.2);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>scene.add(rimLight);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Create procedural vinyl grooves texture</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function createVinylGrooveTextures() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const size = 1024;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const bumpCanvas = document.createElement('canvas');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bumpCanvas.width = size;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bumpCanvas.height = size;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const bCtx = bumpCanvas.getContext('2d');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bCtx.fillStyle = '#808080';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bCtx.fillRect(0, 0, size, size);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const cx = size / 2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const cy = size / 2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let r = 175; r &lt; 495; r += 3) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bCtx.strokeStyle = r % 6 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.28)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bCtx.lineWidth = 1.2;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bCtx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bCtx.arc(cx, cy, r, 0, Math.PI * 2);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bCtx.stroke();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const bumpMap = new THREE.CanvasTexture(bumpCanvas);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bumpMap.anisotropy = 8;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return bumpMap;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const grooveBumpMap = createVinylGrooveTextures();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function createMarbledVinylTexture(colorA, colorB, labelText) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const size = 1024;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const c = document.createElement('canvas');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>c.width = size;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>c.height = size;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const ctx = c.getContext('2d');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const cx = size / 2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const cy = size / 2;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fillStyle = colorA || '#111827';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fillRect(0, 0, size, size);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Swirled marble bands</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; 42; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const angle = (i / 42) * Math.PI * 2;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const r = 180 + ((i * 73) % 300);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const grad = ctx.createRadialGradient(</p>
+<p class="p1"><span class="Apple-converted-space">          </span>cx + Math.cos(angle) * r * 0.65,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>cy + Math.sin(angle) * r * 0.65,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>12,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>cx + Math.cos(angle) * r * 0.65,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>cy + Math.sin(angle) * r * 0.65,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>155</p>
+<p class="p1"><span class="Apple-converted-space">        </span>);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(0, (colorB || '#38bdf8') + '99');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(0.55, (colorA || '#0f172a') + '66');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grad.addColorStop(1, 'rgba(0,0,0,0)');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillStyle = grad;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.fillRect(0, 0, size, size);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Fine groove sheen</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.strokeStyle = 'rgba(255,255,255,0.06)';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.lineWidth = 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let r = 175; r &lt; 495; r += 4) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.arc(cx, cy, r, 0, Math.PI * 2);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.stroke();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Center label</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fillStyle = '#09090b';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.arc(cx, cy, 168, 0, Math.PI * 2);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fill();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.strokeStyle = 'rgba(255,255,255,0.25)';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.lineWidth = 3;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.arc(cx, cy, 168, 0, Math.PI * 2);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.stroke();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fillStyle = '#f4f4f5';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.font = '700 28px "Inter", sans-serif';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.textAlign = 'center';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.textBaseline = 'middle';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fillText((labelText || 'VINYL').toUpperCase(), cx, cy - 58);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Spindle hole</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fillStyle = '#050507';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.beginPath();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.arc(cx, cy, 22, 0, Math.PI * 2);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fill();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const tex = new THREE.CanvasTexture(c);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>tex.colorSpace = THREE.SRGBColorSpace;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>tex.anisotropy = 8;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return tex;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const textureLoader = new THREE.TextureLoader();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const albumMeshes = [];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Turntable assembly for Detail View</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const turntableGroup = new THREE.Group();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>turntableGroup.visible = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>scene.add(turntableGroup);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const discGeo = new THREE.CylinderGeometry(1.56, 1.56, 0.045, 72);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>discGeo.rotateX(Math.PI / 2);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const discMat = new THREE.MeshStandardMaterial({</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: 0xffffff,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>roughness: 0.24,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>metalness: 0.35,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bumpMap: grooveBumpMap,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>bumpScale: 0.015</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const vinylDiscMesh = new THREE.Mesh(discGeo, discMat);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>vinylDiscMesh.position.set(1.45, 0.08, 0.05);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>turntableGroup.add(vinylDiscMesh);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Metallic tonearm</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const tonearmPivot = new THREE.Group();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tonearmPivot.position.set(2.95, 1.18, 0.16);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>turntableGroup.add(tonearmPivot);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const armBase = new THREE.Mesh(</p>
+<p class="p1"><span class="Apple-converted-space">      </span>new THREE.CylinderGeometry(0.14, 0.18, 0.14, 24).rotateX(Math.PI / 2),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>new THREE.MeshStandardMaterial({ color: 0x27272a, metalness: 0.8, roughness: 0.25 })</p>
+<p class="p1"><span class="Apple-converted-space">    </span>);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tonearmPivot.add(armBase);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const armRod = new THREE.Mesh(</p>
+<p class="p1"><span class="Apple-converted-space">      </span>new THREE.CylinderGeometry(0.022, 0.022, 1.42, 16),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>new THREE.MeshStandardMaterial({ color: 0xd4d4d8, metalness: 0.9, roughness: 0.2 })</p>
+<p class="p1"><span class="Apple-converted-space">    </span>);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>armRod.position.set(0, -0.68, 0.04);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>armRod.rotation.z = 0.28;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tonearmPivot.add(armRod);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const cartridge = new THREE.Mesh(</p>
+<p class="p1"><span class="Apple-converted-space">      </span>new THREE.BoxGeometry(0.11, 0.22, 0.08),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6, roughness: 0.35 })</p>
+<p class="p1"><span class="Apple-converted-space">    </span>);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>cartridge.position.set(-0.21, -1.32, 0.04);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>cartridge.rotation.z = 0.28;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tonearmPivot.add(cartridge);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Floating holographic photocard plane in detail view</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const cardPlaneGeo = new THREE.PlaneGeometry(0.76, 1.14);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const cardPlaneMat = new THREE.MeshStandardMaterial({</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: 0xffffff,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>roughness: 0.18,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>metalness: 0.65,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>side: THREE.DoubleSide</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const detailCardMesh = new THREE.Mesh(cardPlaneGeo, cardPlaneMat);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>detailCardMesh.position.set(-2.15, -1.08, 0.55);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>detailCardMesh.rotation.z = 0.08;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>turntableGroup.add(detailCardMesh);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function buildAlbumMeshes() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>albumMeshes.forEach(item =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>scene.remove(item.group);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.frontMat.dispose();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.sideMat.dispose();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>albumMeshes.length = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const boxGeo = new THREE.BoxGeometry(2.15, 2.15, 0.09);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>state.albums.forEach((alb, idx) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const sideMat = new THREE.MeshStandardMaterial({</p>
+<p class="p1"><span class="Apple-converted-space">          </span>color: 0x16161a,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>roughness: 0.72,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>metalness: 0.08</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const frontMat = new THREE.MeshStandardMaterial({</p>
+<p class="p1"><span class="Apple-converted-space">          </span>color: 0xffffff,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>roughness: 0.46,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>metalness: 0.06</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const materials = [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const group = new THREE.Group();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const mesh = new THREE.Mesh(boxGeo, materials);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>mesh.userData = { albumIndex: idx };</p>
+<p class="p1"><span class="Apple-converted-space">        </span>group.add(mesh);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>textureLoader.load(alb.coverUrl, tex =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>tex.colorSpace = THREE.SRGBColorSpace;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>tex.anisotropy = 8;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>frontMat.map = tex;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>frontMat.needsUpdate = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>scene.add(group);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>albumMeshes.push({ group, mesh, frontMat, sideMat, currentX: idx * 2.4, currentZ: 0, currentRotY: 0, currentScale: 1 });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function syncDetailTextures() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const alb = state.albums[activeIndex];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!alb) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const vinylTex = createMarbledVinylTexture(alb.vinylColorA, alb.vinylColorB, alb.labelText || alb.title);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (discMat.map) discMat.map.dispose();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>discMat.map = vinylTex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>discMat.needsUpdate = true;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>textureLoader.load(alb.cardUrl, tex =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>tex.colorSpace = THREE.SRGBColorSpace;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>tex.anisotropy = 8;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (cardPlaneMat.map) cardPlaneMat.map.dispose();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>cardPlaneMat.map = tex;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>cardPlaneMat.needsUpdate = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// DOM references</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const uiSiteTitle = document.getElementById('ui-site-title');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const uiSiteSubtitle = document.getElementById('ui-site-subtitle');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const brandHeader = document.getElementById('brand-header');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const backToArchiveBtn = document.getElementById('back-to-archive-btn');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const archiveFocusMeta = document.getElementById('archive-focus-meta');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const focusAlbumTitle = document.getElementById('focus-album-title');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const focusAlbumSub = document.getElementById('focus-album-sub');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const archiveBottom = document.getElementById('archive-bottom');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const trackDots = document.getElementById('track-dots');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const clickToOpenBtn = document.getElementById('click-to-open-btn');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const detailMetaLeft = document.getElementById('detail-meta-left');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const detailArtistYear = document.getElementById('detail-artist-year');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const detailAlbumName = document.getElementById('detail-album-name');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const detailMetaRight = document.getElementById('detail-meta-right');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const detailEdition = document.getElementById('detail-edition');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const detailTrackInfo = document.getElementById('detail-track-info');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const soundToggleBtn = document.getElementById('sound-toggle-btn');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const soundBars = document.getElementById('sound-bars');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const cardModal = document.getElementById('card-modal');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const modalCardImg = document.getElementById('modal-card-img');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function syncHUD() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>uiSiteTitle.textContent = state.site.title || 'SONIC ARCHIVE';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>uiSiteSubtitle.textContent = state.site.subtitle || '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>detailEdition.textContent = state.site.editionLabel || 'LIMITED INTERACTIVE EDITION';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>scene.background = new THREE.Color(state.site.bgColor || '#070709');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>keyLight.intensity = Number(state.site.keyLightIntensity ?? 2.35);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>rimLight.color = new THREE.Color(state.site.rimLightColor || '#7dd3fc');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (activeIndex &gt;= state.albums.length) activeIndex = Math.max(0, state.albums.length - 1);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const alb = state.albums[activeIndex];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (alb) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>focusAlbumTitle.textContent = alb.title;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>focusAlbumSub.textContent = `${alb.year} · ${alb.category}`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>detailArtistYear.textContent = `${alb.artist} · ${alb.year}`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>detailAlbumName.textContent = alb.displayName || alb.title;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>detailTrackInfo.textContent = alb.trackInfo || '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Render track dots</p>
+<p class="p1"><span class="Apple-converted-space">      </span>trackDots.innerHTML = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>state.albums.forEach((_, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const btn = document.createElement('button');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.className = 'track-dot' + (i === activeIndex ? ' active' : '');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.type = 'button';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.setAttribute('aria-label', `Album ${i + 1}`);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (viewMode === 'archive') {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>activeIndex = i;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>trackDots.appendChild(btn);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const isDetail = viewMode === 'detail';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>brandHeader.style.display = isDetail ? 'none' : 'flex';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>backToArchiveBtn.style.display = isDetail ? 'inline-flex' : 'none';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>archiveFocusMeta.style.opacity = isDetail ? '0' : '1';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>archiveBottom.style.opacity = isDetail ? '0' : '1';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>archiveBottom.style.pointerEvents = isDetail ? 'none' : 'auto';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>detailMetaLeft.classList.toggle('visible', isDetail);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>detailMetaRight.classList.toggle('visible', isDetail);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>wrap.classList.toggle('detail-mode', isDetail);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function enterDetailView() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!state.albums.length) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>viewMode = 'detail';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>syncDetailTextures();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>synth.updateFreq();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function exitDetailView() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>viewMode = 'archive';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cardModal.classList.remove('open');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Pointer, wheel &amp; raycasting interactions</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let isDragging = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let dragStartX = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let dragAccum = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const raycaster = new THREE.Raycaster();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const pointerNDC = new THREE.Vector2();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function updatePointerNDC(e) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const rect = renderer.domElement.getBoundingClientRect();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>wrap.addEventListener('pointerdown', e =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (e.button !== 0) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isDragging = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>dragStartX = e.clientX;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>dragAccum = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (viewMode === 'archive') wrap.classList.add('dragging');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('pointermove', e =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!isDragging) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const dx = e.clientX - dragStartX;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>dragStartX = e.clientX;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>dragAccum += Math.abs(dx);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (viewMode === 'archive') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const stepPx = 150;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const deltaIndex = -dx / stepPx;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>activeIndex = Math.max(0, Math.min(state.albums.length - 1, activeIndex + deltaIndex));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const nearest = Math.round(activeIndex);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const dotNodes = trackDots.querySelectorAll('.track-dot');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dotNodes.forEach((d, i) =&gt; d.classList.toggle('active', i === nearest));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const alb = state.albums[nearest];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (alb) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>focusAlbumTitle.textContent = alb.title;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>focusAlbumSub.textContent = `${alb.year} · ${alb.category}`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('pointerup', e =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!isDragging) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isDragging = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>wrap.classList.remove('dragging');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (viewMode === 'archive') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (dragAccum &lt; 6) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>// Treat as click on 3D object</p>
+<p class="p1"><span class="Apple-converted-space">          </span>updatePointerNDC(e);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>raycaster.setFromCamera(pointerNDC, camera);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const targets = albumMeshes.map(m =&gt; m.mesh);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const hits = raycaster.intersectObjects(targets, false);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (hits.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const clickedIdx = hits[0].object.userData.albumIndex;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (clickedIdx === Math.round(activeIndex)) {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>activeIndex = clickedIdx;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>enterDetailView();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>activeIndex = clickedIdx;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>activeIndex = Math.max(0, Math.min(state.albums.length - 1, Math.round(activeIndex)));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (viewMode === 'detail' &amp;&amp; dragAccum &lt; 6) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>updatePointerNDC(e);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>raycaster.setFromCamera(pointerNDC, camera);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const cardHits = raycaster.intersectObject(detailCardMesh, false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (cardHits.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const alb = state.albums[activeIndex];</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (alb) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>modalCardImg.src = alb.cardUrl;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>cardModal.classList.add('open');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>wrap.addEventListener('wheel', e =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (viewMode !== 'archive') return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const delta = (Math.abs(e.deltaY) &gt; Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * 0.0022;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>activeIndex = Math.max(0, Math.min(state.albums.length - 1, activeIndex + delta));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const nearest = Math.round(activeIndex);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const alb = state.albums[nearest];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (alb) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>focusAlbumTitle.textContent = alb.title;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>focusAlbumSub.textContent = `${alb.year} · ${alb.category}`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>trackDots.querySelectorAll('.track-dot').forEach((d, i) =&gt; d.classList.toggle('active', i === nearest));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}, { passive: false });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('keydown', e =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (document.activeElement &amp;&amp; ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (viewMode === 'archive') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (e.key === 'ArrowRight') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>activeIndex = Math.min(state.albums.length - 1, Math.round(activeIndex) + 1);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (e.key === 'ArrowLeft') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>activeIndex = Math.max(0, Math.round(activeIndex) - 1);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (e.key === 'Enter') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>activeIndex = Math.round(activeIndex);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>enterDetailView();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (viewMode === 'detail' &amp;&amp; e.key === 'Escape') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (cardModal.classList.contains('open')) cardModal.classList.remove('open');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>else exitDetailView();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>clickToOpenBtn.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>activeIndex = Math.round(activeIndex);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>enterDetailView();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>backToArchiveBtn.addEventListener('click', exitDetailView);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>soundToggleBtn.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const playing = synth.toggle();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>soundToggleBtn.classList.toggle('active', playing);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>soundBars.classList.toggle('playing', playing);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Modal actions</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('card-modal-close').addEventListener('click', () =&gt; cardModal.classList.remove('open'));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('modal-return-btn').addEventListener('click', () =&gt; cardModal.classList.remove('open'));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('modal-download-btn').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const alb = state.albums[activeIndex];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!alb?.cardUrl) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const a = document.createElement('a');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>a.href = alb.cardUrl;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>a.download = `${(alb.title || 'photocard').toLowerCase().replace(/\s+/g, '-')}-card.jpg`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>a.click();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Admin Drawer Logic</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const adminDrawer = document.getElementById('admin-drawer');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const adminToggleBtn = document.getElementById('admin-toggle-btn');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const adminBody = document.getElementById('admin-body');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>adminToggleBtn.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const open = !adminDrawer.classList.contains('open');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>adminDrawer.classList.toggle('open', open);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>adminToggleBtn.classList.toggle('active', open);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (open) renderAdminPanel();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('admin-close-btn').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>adminDrawer.classList.remove('open');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>adminToggleBtn.classList.remove('active');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll('.admin-tab').forEach(tab =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>tab.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.querySelectorAll('.admin-tab').forEach(t =&gt; t.classList.remove('active'));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>tab.classList.add('active');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>adminTab = tab.dataset.tab;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderAdminPanel();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const hiddenFileInput = document.getElementById('hidden-file-input');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>hiddenFileInput.addEventListener('change', e =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const file = e.target.files?.[0];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!file || !uploadTarget) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const reader = new FileReader();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reader.onload = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const { albumIdx, field } = uploadTarget;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (state.albums[albumIdx]) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>state.albums[albumIdx][field] = reader.result;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>saveState();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>buildAlbumMeshes();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (viewMode === 'detail' &amp;&amp; albumIdx === activeIndex) syncDetailTextures();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderAdminPanel();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reader.readAsDataURL(file);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>hiddenFileInput.value = '';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function renderAdminPanel() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (adminTab === 'albums') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (editingAlbumIdx &gt;= state.albums.length) editingAlbumIdx = 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const alb = state.albums[editingAlbumIdx];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>let pillsHtml = state.albums.map((a, idx) =&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>`&lt;button class="album-pill ${idx === editingAlbumIdx ? 'active' : ''}" data-pick="${idx}" type="button"&gt;${idx + 1}. ${a.title || 'Untitled'}&lt;/button&gt;`</p>
+<p class="p1"><span class="Apple-converted-space">        </span>).join('');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>adminBody.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="field-label"&gt;Select Album to Edit&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="album-selector-bar"&gt;${pillsHtml}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="field-label"&gt;Track List Title (Uppercase)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" id="f-title" value="${escapeAttr(alb.title)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="field-label"&gt;Detail Display Name&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" id="f-displayName" value="${escapeAttr(alb.displayName)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="field-label"&gt;Artist / Label&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" id="f-artist" value="${escapeAttr(alb.artist)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="field-label"&gt;Year&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" id="f-year" value="${escapeAttr(alb.year)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="field-label"&gt;Format / Category&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" id="f-category" value="${escapeAttr(alb.category)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="field-label"&gt;Disc Label Text&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" id="f-labelText" value="${escapeAttr(alb.labelText)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Track / Audio Info Line&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input class="field-input" id="f-trackInfo" value="${escapeAttr(alb.trackInfo)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="field-label"&gt;Vinyl Base Color&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" type="color" id="f-vinylColorA" value="${escapeAttr(alb.vinylColorA || '#0f2942')}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="field-label"&gt;Vinyl Marble Swirl&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" type="color" id="f-vinylColorB" value="${escapeAttr(alb.vinylColorB || '#38bdf8')}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Album Cover Image (URL or Upload)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="upload-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" id="f-coverUrl" value="${escapeAttr(alb.coverUrl)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button class="mini-btn" id="btn-up-cover" type="button"&gt;Upload&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Photocard Image (URL or Upload)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="upload-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" id="f-cardUrl" value="${escapeAttr(alb.cardUrl)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button class="mini-btn" id="btn-up-card" type="button"&gt;Upload&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button class="mini-btn" id="btn-jump-album" type="button"&gt;Focus in 3D&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>${state.albums.length &gt; 1 ? `&lt;button class="mini-btn danger" id="btn-del-album" type="button"&gt;Delete Album&lt;/button&gt;` : ''}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>adminBody.querySelectorAll('[data-pick]').forEach(btn =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>btn.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>editingAlbumIdx = Number(btn.dataset.pick);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>activeIndex = editingAlbumIdx;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>renderAdminPanel();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const bindField = (id, key, rebuild3D = false, rebuildVinyl = false) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const el = document.getElementById(id);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (!el) return;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>el.addEventListener('input', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.albums[editingAlbumIdx][key] = el.value;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>saveState();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (rebuild3D) buildAlbumMeshes();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (rebuildVinyl &amp;&amp; activeIndex === editingAlbumIdx) syncDetailTextures();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-title', 'title', false, false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-displayName', 'displayName', false, false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-artist', 'artist', false, false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-year', 'year', false, false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-category', 'category', false, false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-labelText', 'labelText', false, true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-trackInfo', 'trackInfo', false, false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-vinylColorA', 'vinylColorA', false, true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-vinylColorB', 'vinylColorB', false, true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-coverUrl', 'coverUrl', true, false);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindField('f-cardUrl', 'cardUrl', false, true);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('btn-up-cover').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>uploadTarget = { albumIdx: editingAlbumIdx, field: 'coverUrl' };</p>
+<p class="p1"><span class="Apple-converted-space">          </span>hiddenFileInput.click();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('btn-up-card').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>uploadTarget = { albumIdx: editingAlbumIdx, field: 'cardUrl' };</p>
+<p class="p1"><span class="Apple-converted-space">          </span>hiddenFileInput.click();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('btn-jump-album').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>activeIndex = editingAlbumIdx;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const delBtn = document.getElementById('btn-del-album');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (delBtn) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>delBtn.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.albums.splice(editingAlbumIdx, 1);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>editingAlbumIdx = Math.max(0, editingAlbumIdx - 1);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>activeIndex = editingAlbumIdx;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>saveState();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>buildAlbumMeshes();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>renderAdminPanel();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (adminTab === 'site') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const s = state.site;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>adminBody.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Header Brand Title&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input class="field-input" id="s-title" value="${escapeAttr(s.title)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Header Subtitle&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input class="field-input" id="s-subtitle" value="${escapeAttr(s.subtitle)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Detail Edition Label&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input class="field-input" id="s-edition" value="${escapeAttr(s.editionLabel)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="field-label"&gt;Background Color&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" type="color" id="s-bg" value="${escapeAttr(s.bgColor)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="field-label"&gt;Rim Light Tint&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input class="field-input" type="color" id="s-rim" value="${escapeAttr(s.rimLightColor)}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Key Light Intensity&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="range-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="range" id="s-light" min="0.5" max="4.5" step="0.05" value="${s.keyLightIntensity}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span class="range-val" id="v-light"&gt;${Number(s.keyLightIntensity).toFixed(2)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Track Perspective Spacing&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="range-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="range" id="s-spacing" min="1.6" max="3.4" step="0.05" value="${s.trackSpacing}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span class="range-val" id="v-spacing"&gt;${Number(s.trackSpacing).toFixed(2)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Spring Physics Damping&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="range-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="range" id="s-spring" min="0.03" max="0.22" step="0.005" value="${s.springStiffness}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span class="range-val" id="v-spring"&gt;${Number(s.springStiffness).toFixed(3)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Vinyl Spin Speed (RPM)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="range-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="range" id="s-rpm" min="0" max="78" step="1" value="${s.discRpm}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span class="range-val" id="v-rpm"&gt;${s.discRpm}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('s-title').addEventListener('input', e =&gt; { state.site.title = e.target.value; saveState(); syncHUD(); });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('s-subtitle').addEventListener('input', e =&gt; { state.site.subtitle = e.target.value; saveState(); syncHUD(); });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('s-edition').addEventListener('input', e =&gt; { state.site.editionLabel = e.target.value; saveState(); syncHUD(); });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('s-bg').addEventListener('input', e =&gt; { state.site.bgColor = e.target.value; saveState(); syncHUD(); });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('s-rim').addEventListener('input', e =&gt; { state.site.rimLightColor = e.target.value; saveState(); syncHUD(); });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const bindRange = (id, valId, key, fmt) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const inp = document.getElementById(id);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const out = document.getElementById(valId);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>inp.addEventListener('input', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const v = Number(inp.value);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>state.site[key] = v;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>out.textContent = fmt(v);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>saveState();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindRange('s-light', 'v-light', 'keyLightIntensity', v =&gt; v.toFixed(2));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindRange('s-spacing', 'v-spacing', 'trackSpacing', v =&gt; v.toFixed(2));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindRange('s-spring', 'v-spring', 'springStiffness', v =&gt; v.toFixed(3));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>bindRange('s-rpm', 'v-rpm', 'discRpm', v =&gt; `${v}`);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>adminBody.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="field-label"&gt;Export / Import Full Page Configuration (JSON)&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="upload-row" style="margin-top:4px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button class="mini-btn" id="btn-export-json" type="button"&gt;Download JSON&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button class="mini-btn" id="btn-import-json" type="button"&gt;Import JSON&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="field-group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="field-label"&gt;Live State JSON&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;textarea class="field-textarea" id="json-preview" readonly&gt;${escapeAttr(JSON.stringify(state, null, 2))}&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('btn-export-json').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const url = URL.createObjectURL(blob);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const a = document.createElement('a');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>a.href = url;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>a.download = 'sonic-archive-config.json';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>a.click();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>URL.revokeObjectURL(url);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const jsonInput = document.getElementById('hidden-json-input');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('btn-import-json').addEventListener('click', () =&gt; jsonInput.click());</p>
+<p class="p1"><span class="Apple-converted-space">        </span>jsonInput.addEventListener('change', e =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const file = e.target.files?.[0];</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (!file) return;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const reader = new FileReader();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>reader.onload = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>const parsed = JSON.parse(String(reader.result));</p>
+<p class="p1"><span class="Apple-converted-space">              </span>if (parsed &amp;&amp; Array.isArray(parsed.albums) &amp;&amp; parsed.albums.length) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>state = {</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>site: { ...DEFAULT_STATE.site, ...(parsed.site || {}) },</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>albums: parsed.albums</p>
+<p class="p1"><span class="Apple-converted-space">                </span>};</p>
+<p class="p1"><span class="Apple-converted-space">                </span>activeIndex = 0;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>editingAlbumIdx = 0;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>saveState();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>buildAlbumMeshes();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>renderAdminPanel();</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} catch {}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>};</p>
+<p class="p1"><span class="Apple-converted-space">          </span>reader.readAsText(file);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>jsonInput.value = '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('admin-add-album-btn').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const idx = state.albums.length + 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const newTitle = `NEW RELEASE ${idx}`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>state.albums.push({</p>
+<p class="p1"><span class="Apple-converted-space">        </span>id: `alb-${Date.now()}`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>title: newTitle,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>displayName: `New Release ${idx}`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>artist: 'ARCHIVE COLLECTIVE',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>year: '2026',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>category: 'EDITION LP',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>trackInfo: 'SIDE A — HORIZON ECHO (432HZ)',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>vinylColorA: '#111827',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>vinylColorB: '#a78bfa',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>labelText: `RELEASE ${idx}`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>synthBaseFreq: 196,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>coverUrl: createArtworkDataURL('default', ['#1e1b4b', '#6d28d9'], newTitle, '2026 · EDITION LP'),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>cardUrl: createArtworkDataURL('card', ['#2e1065', '#09090b', '#c084fc'], `CARD #0${idx}`, 'COLLECTOR INSERT')</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>editingAlbumIdx = state.albums.length - 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>activeIndex = editingAlbumIdx;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveState();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>buildAlbumMeshes();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (adminDrawer.classList.contains('open')) renderAdminPanel();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('admin-reset-btn').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>localStorage.removeItem(STORAGE_KEY);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>state = structuredClone(DEFAULT_STATE);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>activeIndex = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>editingAlbumIdx = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>viewMode = 'archive';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>buildAlbumMeshes();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (adminDrawer.classList.contains('open')) renderAdminPanel();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function escapeAttr(str) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return String(str ?? '')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.replace(/&amp;/g, '&amp;amp;')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.replace(/"/g, '&amp;quot;')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.replace(/&lt;/g, '&amp;lt;')</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.replace(/&gt;/g, '&amp;gt;');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Resize handling</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('resize', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>camera.aspect = window.innerWidth / window.innerHeight;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>camera.updateProjectionMatrix();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderer.setSize(window.innerWidth, window.innerHeight);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Animation loop with spring physics</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const clock = new THREE.Clock();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function animate() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>requestAnimationFrame(animate);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const dt = Math.min(clock.getDelta(), 0.05);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const elapsed = clock.getElapsedTime();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const stiffness = Math.min(0.35, Number(state.site.springStiffness || 0.085));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const spacing = Number(state.site.trackSpacing || 2.35);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const targetDetail = viewMode === 'detail' ? 1 : 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>detailTransition += (targetDetail - detailTransition) * Math.min(1, stiffness * 1.15);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>albumMeshes.forEach((item, idx) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const offset = idx - activeIndex;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const absOff = Math.abs(offset);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Archive track position &amp; perspective</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const archiveX = offset * spacing;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const archiveZ = -Math.min(4.2, absOff * 0.95) - Math.pow(absOff, 1.45) * 0.25;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const archiveRotY = THREE.MathUtils.clamp(-offset * 0.42, -0.78, 0.78);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const archiveScale = THREE.MathUtils.lerp(1.06, 0.78, Math.min(1, absOff * 0.45));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Detail view position (left side)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const isSelected = idx === Math.round(activeIndex);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const detailX = isSelected ? -1.48 : archiveX - 8;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const detailZ = isSelected ? 0.2 : -6;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const detailRotY = isSelected ? 0.04 : archiveRotY;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const detailScale = isSelected ? 1.12 : 0.6;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const goalX = THREE.MathUtils.lerp(archiveX, detailX, detailTransition);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const goalZ = THREE.MathUtils.lerp(archiveZ, detailZ, detailTransition);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const goalRotY = THREE.MathUtils.lerp(archiveRotY, detailRotY, detailTransition);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const goalScale = THREE.MathUtils.lerp(archiveScale, detailScale, detailTransition);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.currentX += (goalX - item.currentX) * stiffness;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.currentZ += (goalZ - item.currentZ) * stiffness;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.currentRotY += (goalRotY - item.currentRotY) * stiffness;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.currentScale += (goalScale - item.currentScale) * stiffness;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.group.position.set(item.currentX, 0.05, item.currentZ);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.group.rotation.y = item.currentRotY;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.group.scale.setScalar(item.currentScale);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.group.visible = item.currentZ &gt; -5.5;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Turntable animation</p>
+<p class="p1"><span class="Apple-converted-space">      </span>turntableGroup.visible = detailTransition &gt; 0.04;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (turntableGroup.visible) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>turntableGroup.position.x = THREE.MathUtils.lerp(2.6, 0, detailTransition);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const rpm = Number(state.site.discRpm ?? 33.3);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const radPerSec = (rpm / 60) * Math.PI * 2;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>vinylDiscMesh.rotation.z -= radPerSec * dt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Smooth tonearm swing onto record</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const targetArmZ = THREE.MathUtils.lerp(0.32, -0.14, detailTransition);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>tonearmPivot.rotation.z += (targetArmZ - tonearmPivot.rotation.z) * 0.05;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Subtle float on photocard</p>
+<p class="p1"><span class="Apple-converted-space">        </span>detailCardMesh.position.y = -1.08 + Math.sin(elapsed * 2.1) * 0.035;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>detailCardMesh.rotation.y = Math.sin(elapsed * 1.4) * 0.09;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderer.render(scene, camera);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>buildAlbumMeshes();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>syncHUD();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>animate();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
